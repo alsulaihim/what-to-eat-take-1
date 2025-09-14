@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: what-to-eat-postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: what_to_eat_dev
+      POSTGRES_USER: ${DATABASE_USER:-postgres}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+      - ./api-gateway/prisma/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - what-to-eat-dev-network
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: what-to-eat-redis-dev
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_dev_data:/data
+    networks:
+      - what-to-eat-dev-network
+
+  # API Gateway (Development mode with hot reload)
+  api-gateway-dev:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+      target: development
+    container_name: what-to-eat-api-gateway-dev
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+      - "9229:9229"  # Debug port
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      DATABASE_URL: postgresql://${DATABASE_USER:-postgres}:${DATABASE_PASSWORD:-postgres}@postgres:5432/what_to_eat_dev
+      REDIS_URL: redis://redis:6379
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID}
+      FIREBASE_PRIVATE_KEY: ${FIREBASE_PRIVATE_KEY}
+      FIREBASE_CLIENT_EMAIL: ${FIREBASE_CLIENT_EMAIL}
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY}
+      GOOGLE_PLACES_API_KEY: ${GOOGLE_PLACES_API_KEY}
+      JWT_SECRET: ${JWT_SECRET}
+      ADMIN_EMAILS: ${ADMIN_EMAILS}
+      CORS_ORIGINS: http://localhost:3030,http://localhost:3000
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - what-to-eat-dev-network
+    volumes:
+      - ./api-gateway:/app
+      - /app/node_modules
+      - ./api-gateway/firebase-service-account.json:/app/firebase-service-account.json:ro
+
+volumes:
+  postgres_dev_data:
+    driver: local
+  redis_dev_data:
+    driver: local
+
+networks:
+  what-to-eat-dev-network:
+    driver: bridge

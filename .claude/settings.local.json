@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir:*)",
+      "Bash(npm init:*)",
+      "Bash(npm install:*)",
+      "Bash(nest new:*)",
+      "Bash(rm:*)",
+      "Bash(mv:*)",
+      "Bash(npx prisma:*)",
+      "Bash(npm run build:*)",
+      "Bash(npx tsc:*)",
+      "Bash(firebase login:*)",
+      "Bash(chmod:*)",
+      "Bash(firebase projects:list:*)",
+      "Bash(firebase projects:create:*)",
+      "Bash(firebase use:*)",
+      "Bash(firebase init:*)",
+      "Bash(npm run test:health:*)",
+      "Bash(docker-compose up:*)",
+      "Bash(npm run start:dev:*)",
+      "Bash(git init:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(gh repo create:*)",
+      "Bash(git remote add:*)",
+      "Bash(git push:*)",
+      "Bash(npx create-next-app:*)",
+      "Bash(npx shadcn@latest init:*)",
+      "Bash(npx shadcn@latest add:*)",
+      "Bash(npm run dev:*)",
+      "Bash(find:*)",
+      "Bash(xcodebuild:*)",
+      "Bash(PORT=3030 npm run start:dev)",
+      "Bash(PORT=3033 npm run start:dev)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
